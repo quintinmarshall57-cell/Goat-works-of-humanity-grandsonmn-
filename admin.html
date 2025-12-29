@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel – GOAT WORK OF HUMANITY</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;padding:20px}
+h1,h2{margin-top:0}
+input,button,textarea,select{width:100%;padding:10px;margin:6px 0;background:#000;color:#fff;border:1px solid #444}
+button{cursor:pointer}
+.product{border:1px solid #333;padding:10px;margin:10px 0}
+img{max-width:80px;margin:5px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<h1>Admin – GOAT WORK OF HUMANITY</h1>
+
+<div id="login">
+  <input id="email" placeholder="Email" autocapitalize="off">
+  <input id="pass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<div id="panel" class="hidden">
+  <h2>Add / Edit Product</h2>
+  <input id="pn" placeholder="Product name">
+  <input id="pp" placeholder="Price">
+  <input id="ps" placeholder="Sizes (S,M,L or ALL)">
+  <input id="pi" type="file" multiple>
+  <button onclick="saveProduct()">Save Product</button>
+
+  <h2>Products</h2>
+  <div id="list"></div>
+</div>
+
+<script>
+const ADMIN_EMAIL="marshallquintin26@gmail.com";
+const ADMIN_PASS="11.Money";
+let products = JSON.parse(localStorage.getItem('products')||'[]');
+let editIndex=null, tempImages=[];
+
+function login(){
+ if(email.value.trim().toLowerCase()===ADMIN_EMAIL.toLowerCase() && pass.value.trim()===ADMIN_PASS){
+   loginDiv.style.display='none';
+   panel.classList.remove('hidden');
+   render();
+ } else alert('Wrong login');
+}
+
+function save(){
+ localStorage.setItem('products',JSON.stringify(products));
+}
+
+pi.onchange=()=>{
+ tempImages=[];
+ Array.from(pi.files).forEach(f=>{
+  const r=new FileReader();
+  r.onload=e=>tempImages.push(e.target.result);
+  r.readAsDataURL(f);
+ });
+}
+
+function saveProduct(){
+ if(!pn.value||!pp.value){alert('Name & price required');return;}
+ if(editIndex!==null && tempImages.length===0) tempImages=products[editIndex].images;
+ if(tempImages.length<1){alert('Add at least 1 image');return;}
+ const sizes=ps.value?ps.value.split(',').map(s=>s.trim()):['ALL'];
+ const data={name:pn.value,price:pp.value,images:tempImages,sizes};
+ if(editIndex!==null){products[editIndex]=data;editIndex=null}else products.push(data);
+ save(); clear(); render();
+}
+
+function render(){
+ list.innerHTML='';
+ products.forEach((p,i)=>{
+  const d=document.createElement('div');
+  d.className='product';
+  d.innerHTML=`<b>${p.name}</b> – $${p.price}<br>
+  ${p.images.map(im=>'<img src="'+im+'">').join('')}
+  <button onclick="edit(${i})">Edit</button>
+  <button onclick="del(${i})">Delete</button>`;
+  list.appendChild(d);
+ });
+}
+
+function edit(i){
+ const p=products[i];
+ pn.value=p.name; pp.value=p.price; ps.value=p.sizes.join(',');
+ tempImages=[]; editIndex=i;
+}
+
+function del(i){
+ if(confirm('Delete product?')){products.splice(i,1);save();render();}
+}
+
+function clear(){
+ pn.value='';pp.value='';ps.value='';pi.value='';tempImages=[];
+}
+
+const loginDiv=document.getElementById('login');
+</script>
+
+</body>
+</html>
